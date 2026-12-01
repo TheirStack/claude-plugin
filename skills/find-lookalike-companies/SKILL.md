@@ -37,7 +37,7 @@ This skill cannot run without the **TheirStack MCP** connected. Before reading a
 - **Timing matters.** When purchase dates are available, profile job postings and buying-intent keywords in the window immediately before each relevant purchase. Use a consistent pre-close window by default (e.g. the 180 days before the purchase date), widen it only when volume is too low, and state the window used. If a customer has multiple purchase dates for different use cases, products, modules, workflows, or solutions, profile each relevant window separately. For customers without dates, use the best recent window and mark those signals as weaker.
 - **A signal counts only if it's shared.** A signal is only part of the fingerprint if it appears across **2+ reference customers** (ideally a majority). One customer using a tool is noise; three of five is a pattern. State the support (e.g. "4/5") for every signal you keep.
 - **Ground or drop.** Every fingerprint signal must resolve to a real `technology_slug`, `keyword_slug`, or firmographic filter — otherwise it isn't queryable. Drop unmatched terms and list them separately.
-- **Size with a count.** Size look-alike searches with a [count](https://theirstack.com/en/docs/api-reference/features/count-results): `include_total_results: true` and `limit: 1`. A count is not free: it is charged for the one record it returns (3 API credits for a company search, 1 for a job search), and a search with no matches costs nothing. Only pull more than that if the user explicitly asks for the actual look-alike companies.
+- **Size with a count.** Size look-alike searches with a [count](https://theirstack.com/en/docs/api-reference/features/count-results): `include_total_results: true` and `limit: 1`. A count is not free: it is charged for the one record it returns (3 credits for a company search, 1 for a job search), and a search with no matches costs nothing. Only pull more than that if the user explicitly asks for the actual look-alike companies.
 - **Exclude the seeds and existing customers.** Look-alikes are _new_ companies; note that the user should exclude their current account list when they action the search.
 
 The skill runs in **three parts with a human checkpoint before look-alike search**. Do NOT skip the checkpoint — Part 3 (finding look-alikes) only starts once the user has confirmed the fingerprint.
@@ -53,7 +53,7 @@ The skill runs in **three parts with a human checkpoint before look-alike search
    - **Technographics** — the technologies it runs (competitors, integrations, adjacent tools, infra). Read them with `get_company_technographics`.
    - **Jobs & hiring** — the roles it posted and the departments it was scaling (`search_jobs` scoped to that company). If a purchase date is known, search the pre-close window before that date; otherwise use a recent window and mark it weaker.
    - **Buying intent** — the keywords/pains mentioned in those job descriptions (`company_keyword_slug`-type topics), filtered to the relevant use cases, products, modules, workflows, problems, goals, or solutions where known.
-   - **Firmographics** — size, industry, country/region, and funding stage if available.
+   - **Firmographics** — size, industry, country/region, and any other company field they share. Check each field's fill rate in the [Company Dictionary](https://theirstack.com/en/docs/datasets/options/company) first: a filter keeps only the companies that have that field, so a field few companies carry would hide most look-alikes.
 
    Keep a per-customer table so the overlap is visible.
 
@@ -61,7 +61,7 @@ The skill runs in **three parts with a human checkpoint before look-alike search
    - shared **technologies** (the strongest signal — a tool most customers run is a near-perfect look-alike filter),
    - shared **hiring roles** / scaling departments,
    - shared **pain/category keywords**,
-   - shared **firmographics** (size band, industry, geo, funding).
+   - shared **firmographics** (size band, industry, geo, and other well-filled fields).
      Record the **support count** for each (e.g. "Shopify — 12/18", "hiring 'data engineer' — 9/18"). **Ground each** to a real `technology_slug` / `keyword_slug` via `find_technologies_and_topics`, `list_keyword_categories` / `list_keyword_subcategories`. Drop and list anything with no catalog match.
 
 ## Part 2 — Confirm the fingerprint with the user (STOP and ask — do not continue alone)
@@ -73,7 +73,7 @@ Present the fingerprint back to the user, clearly and skimmably:
 > - **Shared tech:** `<tech (support)>`, … (e.g. Shopify 4/5, Klaviyo 3/5)
 > - **Shared hiring:** `<role (support)>`, …
 > - **Shared pains/keywords:** `<keyword (support)>`, …
-> - **Firmographics:** `<size · industry · geo · funding>`
+> - **Firmographics:** `<size · industry · geo>`
 > - **Timing/purchase context:** `<pre-close window used>`; `<use cases/products/modules/workflows/problems/goals/solutions segment>`
 > - **This product sells:** `<one line>` — so the signals most relevant to pitch are `<…>`.
 
@@ -127,5 +127,5 @@ Output rules:
 - **Shared technology is the strongest look-alike signal**, then firmographics, then hiring/keywords. Weight accordingly when ordering paths.
 - **Combine for precision, split for reach.** The tight look-alike (several signals `AND`-ed) is precise but small; single-signal searches reach further but are noisier. Offer both.
 - **Re-run per market** — pain phrasing and role titles don't translate 1:1 (FR / EN / ES passes).
-- Sizing costs one record per count (3 API credits per company search, 1 per job search, nothing when there are no matches). Tell the user roughly how many credits the sizing used, and only spend more if they explicitly ask to pull the actual look-alike companies.
+- Sizing costs one record per count (3 credits per company search, 1 per job search, nothing when there are no matches). Tell the user roughly how many credits the sizing used, and only spend more if they explicitly ask to pull the actual look-alike companies.
 - Related skill: `find-theirstack-sales-signals` derives signals from the _product_ (top-down); this skill derives them from _won customers_ (bottom-up). They're complementary — run both and intersect.

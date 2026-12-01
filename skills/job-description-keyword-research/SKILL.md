@@ -7,7 +7,7 @@ argument-hint: <product-url> [extra URLs or free-text context]
 
 # Job Description Keyword Research
 
-Given the website of any product or service offering, build the **keyword groups** its GTM team should search inside job descriptions to find companies that have the problem the offering solves. This works for any offering that sells one or more products or services — not just SaaS. It follows the [identify-companies guide](https://theirstack.com/en/docs/guides/how-to-identify-companies-with-problems-your-software-solves): read the offering → derive the pains a buyer would describe when hiring → expand each pain into many phrasings → **iterate against real job postings** until the list stops growing → size each group and hand back a deep-link.
+Given the website of any product or service offering, build the **keyword groups** its GTM team should search inside job descriptions to find companies that have the problem the offering solves. This works for any offering that sells one or more products or services — not just SaaS. It follows the [identify-companies guide](https://theirstack.com/en/docs/guides/how-to-identify-companies-with-problems-your-software-solves): read the offering → derive the pains a buyer would describe when hiring → expand each pain into many phrasings → **iterate against real job postings** on a short window until the list stops growing → choose how far back each group is worth counting → size each group once and hand back a deep-link.
 
 The differentiator of this skill is the **iteration loop**: it does not guess keywords once. It reads real job descriptions on TheirStack, learns the exact words companies use for each pain, mines new synonyms from them, and refines round after round.
 
@@ -32,8 +32,13 @@ This skill cannot run without the **TheirStack MCP** connected. Before reading a
 - **Keywords are the BUYER's words, not the seller's.** A keyword group must match how a hiring company phrases its _problem_ in a job description, not how the vendor markets its solution. "expense report", "chase receipts", "month-end close" — not "spend management platform". Marketing nouns rarely appear in job posts; the manual tasks and pains do.
 - **Research the offering from its WEBSITE only.** Read the offering's site with your web browsing or fetch tool. Do **not** call `search_jobs` to learn what the offering does — that feeds demand-side job-posting patterns back into keyword generation (circular results) and charges credits on a step that does not need them.
 - **Iterate against real postings — never guess once.** Every group must be grounded by reading actual job descriptions on TheirStack (Step 3). Mine the real phrasings, add them, re-run. A group that was never checked against a real posting is not done.
-- **Sizing and reading both cost credits.** A [count](https://theirstack.com/en/docs/api-reference/features/count-results) (`include_total_results: true` + `limit: 1`) costs **1 API credit when anything matches and nothing when it doesn't**, whatever the total. Pulling real job descriptions to read them **costs 1 credit per job returned** — keep each sample small (5–10 jobs) and only pull what you need to mine phrasings. Tell the user roughly how many credits the run used.
-- **A date filter is mandatory.** `search_jobs` requires at least one date filter. Default to `posted_at_max_age_days: 90` for every count and deep-link unless the user asks for a different window. Counts are a **flow within that window**, not a cumulative total — say so.
+- **Sizing and reading both cost credits.** A [count](https://theirstack.com/en/docs/api-reference/features/count-results) (`include_total_results: true` + `limit: 1`) costs **1 credit when anything matches and nothing when it doesn't**, whatever the total. Pulling real job descriptions to read them **costs 1 credit per job returned** — keep each sample small (5–10 jobs) and only pull what you need to mine phrasings. Tell the user roughly how many credits the run used.
+- **A date filter is mandatory, and it is short while you iterate.** `search_jobs` requires at least one date filter. Every count and sample read in Step 3 uses `posted_at_max_age_days: 7`. The window of the final count is chosen per group in Step 4 (7, 30 or 90 days), unless the user asks for a specific window, which then applies to every group. Counts are a **flow within their window**, not a cumulative total — say so.
+- **Never iterate on a long window.** A count reads every posting in its window, so a 90-day count costs more than ten times a 7-day one and returns the same phrasings to mine. The long window is for one final count per group, never for a round of Step 3.
+- **One search at a time.** Wait for each count or sample read to return before sending the next. Never send them in parallel, and never run the groups in parallel subagents: searches sent together queue behind each other and time out.
+- **Never repeat a search that failed.** After a timeout, do not send the same filters again: take the next shorter window (90 → 30 → 7 days) or tighten the group, and say in the report which count sits on a shorter window than the one chosen for it. After a gateway error (502, 504) or a call that returns nothing at all, wait a minute before any other search: the first one may still be running, and a second copy doubles the load.
+- **A product name is not a pain.** A phrase that names a product or one of its modules ("Salesforce Data Cloud", "Experience Cloud") matches every posting that lists it in a stack, whether or not the company has the problem. Keep product names out of a pain group: they belong in a technology filter. A group whose count is carried by one product name is a technology count.
+- **Check an exclusion before you keep it.** Count the group once without `job_description_contains_not` and once with it. If the count falls by far more than the false positives you saw in the sample, drop the exclusion and remove the noisy positive phrase instead. Remove a phrase that brings false positives before you reach for an exclusion.
 - **Ground or drop.** A keyword group that returns ~0 jobs, or whose sampled jobs are mostly irrelevant, is not actionable — tighten it, or drop it and note why.
 
 ## Step 1 — Research the product → product↔pain map
@@ -70,23 +75,34 @@ This skill cannot run without the **TheirStack MCP** connected. Before reading a
 
 Repeat this loop per keyword group until it **saturates** (a round adds no genuinely new phrasing) or you hit ~3–4 rounds:
 
-5. **Size it (1 credit).** Call `search_jobs` as a count — `include_total_results: true`, `limit: 1`, `posted_at_max_age_days: 90`, plus the group's `job_description_contains_or` and any `job_description_contains_not`. Read `metadata.total_results` (jobs) and `metadata.total_companies`.
+5. **Size it on the iteration window (1 credit).** Call `search_jobs` as a count — `include_total_results: true`, `limit: 1`, `posted_at_max_age_days: 7`, plus the group's `job_description_contains_or` and any `job_description_contains_not`. Read `metadata.total_results` (jobs) and `metadata.total_companies`.
 
-6. **Read real postings (costs credits).** Pull a small sample — `limit: 5`–`10` — for the same filter, and read each `description`. This is the heart of the skill: see how companies actually phrase the pain.
+   - **Fewer than 5 jobs:** there is too little to read. Re-run the count with `posted_at_max_age_days: 30` and keep that group on 30 days for the rest of this step.
+   - **Still fewer than 5 at 30 days:** the group is too rare to iterate on. Read what there is once, then tighten it, merge it into a neighbouring group or drop it (Hard rules, "Ground or drop"). Do not widen to 90 days to look for more.
+
+6. **Read real postings (costs credits).** Pull a small sample — `limit: 5`–`10` — for the same filter and the same window as the count, and read each `description`. This is the heart of the skill: see how companies actually phrase the pain.
 
    - **Mine new phrasings** the postings use that aren't in your group yet → add them.
-   - **Spot false positives** — jobs that matched but don't really signal the pain → add a specific literal phrase to `job_description_contains_not`, or refine the positive phrases.
+   - **Spot false positives** — jobs that matched but don't really signal the pain → first remove or narrow the positive phrase that brought them; add a specific literal phrase to `job_description_contains_not` only when no positive phrase can be changed, and check it as the Hard rules say.
    - **Pull sample jobs from different sources/geographies** (don't over-fit to one job board or one country) so the phrasings generalize.
 
-7. **Re-run** the count with the refined group and note the delta. Stop when new rounds stop adding real phrasings.
+7. **Re-run** the count with the refined group, on the same window, and note the delta. Stop when new rounds stop adding real phrasings.
 
 8. **Cross-check overlap.** When two groups are near-duplicates, merge them; when one group secretly bundles two distinct pains, split it. The goal is a small set of clean, well-separated groups, each tied to one feature.
 
-## Step 4 — Size and deep-link each group
+## Step 4 — Choose each group's window, then size and deep-link it
 
-9. **Final count (1 credit)** for each group with the converged filter, `posted_at_max_age_days: 90` applied.
+9. **Choose the final window for each group: 7, 30 or 90 days.** A user-stated window wins for every group; skip the rest of this step's choice. Otherwise answer one question per group, for this offering: **how long after the posting is this company still worth contacting?**
 
-10. **One deep-link per group** so the count opens the live, pre-filtered search — **do NOT create saved searches.** Call `generate_app_url` with `type: "job_search"` and `filters` set to the same filters you sized with, **minus the count-only flags** (`include_total_results`, `limit`). It returns a URL that opens the jobs search and runs it for whoever opens it. Put that URL on the count.
+   - **7 days — the opportunity closes when the role is filled.** The offering supplies or competes for the hire itself: staffing and recruiting agencies, people or IT consultancies placing consultants, RPO, interim and contractor placement, job boards. A role posted two months ago is filled or already has a supplier, so older postings are dead leads.
+   - **30 days — the opportunity is tied to the hire arriving.** The posting marks something bought around the new person or the new team in the following weeks: relocation, onboarding, equipment, background checks, training for the role.
+   - **90 days — the need outlasts the hire.** The posting describes a lasting condition of the company: a manual process, a migration, a tool or compliance gap, a team being built. The company has the problem whether or not the role is filled, so a posting from last quarter is still a valid reason to reach out.
+
+   Decide per group, not once for the offering: a consultancy can have one group that is a role to fill this week (7 days) and another that reveals a transformation programme (90 days). When two windows both look right, take the shorter one: the list is fresher, and the reader can widen it from the link.
+
+10. **Final count, once per group.** If Step 3 already counted the converged filter on the chosen window, that count is the final one: do not query again. Otherwise make one count (1 credit) with the converged filter and the chosen `posted_at_max_age_days`. One group at a time.
+
+11. **One deep-link per group** so the count opens the live, pre-filtered search — **do NOT create saved searches.** Call `generate_app_url` with `type: "job_search"` and `filters` set to the same filters you sized with, including the group's own `posted_at_max_age_days`, **minus the count-only flags** (`include_total_results`, `limit`). It returns a URL that opens the jobs search and runs it for whoever opens it. Put that URL on the count.
 
 ## Output
 
@@ -96,20 +112,22 @@ Write the output **in the user's language** (match the conversation). Profession
 
 **Keyword groups** — a table giving the at-a-glance map, with these columns:
 
-| Feature | What it does | Keyword group | What the keywords signal | Jobs (90d) | Open in TheirStack |
-| ------- | ------------ | ------------- | ------------------------ | ---------- | ------------------ |
+| Feature | What it does | Keyword group | What the keywords signal | Window | Jobs | Open in TheirStack |
+| ------- | ------------ | ------------- | ------------------------ | ------ | ---- | ------------------ |
 
 - **Feature** and **What it does** come straight from the Step 1 product↔pain map (this is the product-description info the user asked to keep in the table).
-- **Jobs (90d)** is the live count from Step 4; it is the hyperlink target if you prefer linking the number, otherwise put the deep-link in **Open in TheirStack**.
+- **Window** is the group's final window from Step 4 (`7 days`, `30 days` or `90 days`).
+- **Jobs** is the live count from Step 4 within that window; it is the hyperlink target if you prefer linking the number, otherwise put the deep-link in **Open in TheirStack**. Groups on different windows are not comparable by this number: do not rank or total them across windows.
 
 Then, **one short subsection per keyword group** (ordered by relevance to the product, most on-the-nose pain first), each containing:
 
 - A one-line **explanation** of the buying signal — what hiring need the group detects and why it maps to this feature.
 - The **final keyword list** (the converged literal words and phrases, kept copy-pasteable).
-- The **job count** over the last 90 days and the **company count**, with the count linked to the deep-link job-search URL.
+- The **job count** and the **company count** over the group's window, with the count linked to the deep-link job-search URL.
+- The **window and why**, in one line: how fresh a posting has to be for this offering (e.g. "7 days: the agency competes for the role itself, so a posting older than a week is usually taken" or "90 days: the manual close process is still there after the hire").
 - One line of **iteration notes** when relevant — phrasings added from real postings, false positives excluded, or roles used to narrow (e.g. "added 'three-way match' and 'AP aging' from sampled postings; excluded 'expense' on its own — too noisy").
 
-End with: a one-line note that each link opens the live, pre-filtered search in the app (nothing is saved to the account), the **posting window** the counts cover (90 days by default) and that they are a flow within it, a rough **credit cost** of the run (sizing and sample reads both count), and any group dropped for lack of real matches. If the user wants any group monitored over time, offer to turn it into a saved search with email alerts — but only on request.
+End with: a one-line note that each link opens the live, pre-filtered search in the app (nothing is saved to the account), the **posting window** each count covers (it differs per group; a count is a flow within its own window, so counts on different windows do not compare), a rough **credit cost** of the run (sizing and sample reads both count), and any group dropped for lack of real matches. If the user wants any group monitored over time, offer to turn it into a saved search with email alerts — but only on request.
 
 ## Notes
 

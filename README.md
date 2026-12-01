@@ -26,13 +26,24 @@ The plugin comes with four research workflows:
 - `job-description-keyword-research`: give it your product's website and it finds the phrases companies use in job posts when they have the problem you solve.
 - `research-company-brand-book`: give it your company's website and it fills your workspace brand book: products, problems, ideal customer profiles as company searches, customers and competitors. The other skills start from it.
 
+Four for everyday searches:
+
+- `search-jobs`: finds the job postings you describe, checks a sample is right before pulling the rest, and returns them with their links.
+- `search-companies-by-hiring-activity`: finds companies by what and how much they are hiring, ranked by recent job posts, with a link to the posts behind each one.
+- `search-companies-by-tech-stack`: finds companies that use the technologies you name, with how sure and how recent each detection is.
+- `company-tech-stack-lookup`: lists the technologies one company uses, with the job posts that prove the ones you care about.
+
+And one to keep the data right:
+
+- `report-theirstack-data-bug`: when a result looks wrong (a company with the wrong industry, a job under the wrong company, a duplicate, a technology detected in job posts about something else), it checks the source and reports it to the TheirStack team with the evidence. It also reports a tool or doc page that didn't work as expected, and offers to attach the conversation so the team sees what you were trying to do. Reports cost no credits, and you get the ticket number by email.
+
 ## Setup
 
 Install the plugin, then connect your TheirStack account when Claude asks. Sign-in uses OAuth, so you never paste an API key. You need a TheirStack account; you can [sign up for free](https://app.theirstack.com).
 
 ## What it connects to
 
-- The TheirStack MCP server at `https://api.theirstack.com/mcp`, over HTTPS with OAuth. Your questions are turned into searches against your TheirStack workspace. Searches use the API credits on your workspace (1 credit per job, 3 per company), the same as the TheirStack API. Looking up locations, industries and technology names is free.
+- The TheirStack MCP server at `https://api.theirstack.com/mcp`, over HTTPS with OAuth. Your questions are turned into searches against your TheirStack workspace. Searches use the credits on your workspace (1 credit per job, 3 per company), the same as the TheirStack API. Looking up locations, industries and technology names is free.
 - Websites you point it at: the skills read the product website you give them, using Claude's own web tools, to understand what you sell.
 
 The plugin runs no local code, installs no packages and sends nothing anywhere else.
