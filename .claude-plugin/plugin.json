@@ -1,13 +1,19 @@
 {
   "name": "theirstack",
-  "version": "1.0.4",
+  "displayName": "TheirStack",
+  "version": "1.0.5",
   "description": "Search job postings, company tech stacks and hiring signals from TheirStack.",
+  "icon": ".claude-plugin/icon.png",
   "author": {
     "name": "TheirStack",
     "email": "support@theirstack.com",
     "url": "https://theirstack.com"
   },
   "homepage": "https://theirstack.com/en/docs/mcp",
+  "documentationUrl": "https://theirstack.com/en/docs/mcp",
+  "supportUrl": "https://theirstack.com/en/contact",
+  "privacyPolicyUrl": "https://theirstack.com/en/docs/legal/privacy-policy",
+  "termsOfServiceUrl": "https://theirstack.com/en/docs/legal/terms-and-conditions",
   "repository": "https://github.com/TheirStack/claude-plugin",
   "license": "MIT",
   "keywords": [
