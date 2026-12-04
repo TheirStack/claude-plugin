@@ -1,6 +1,7 @@
 ---
 name: find-theirstack-sales-signals
-description: Find the TheirStack outbound/sales signals for any product or service offering, not just SaaS. Reads the offering's OWN website to understand the problems it solves, then maps them to TheirStack signals (jobs, technographics, buying intent) a GTM team can run for outbound. Runs end-to-end (no confirmation step) and returns a self-contained report — company summary, the company's products & services, ICP options, competitors, a firmographic overlay, and signals grouped by the company's product/service — each signal a bullet that starts with a live company count linking to a ready-made, pre-filtered search URL, under the offering it is used to pitch. Use when the user says "find sales signals", "outbound signals for <product>", "what TheirStack signals should <product> use", "which signals can this offering use", or pastes a product or service URL for signal discovery.
+description: >-
+  Use when a GTM or sales team wants to know which TheirStack signals (jobs, technographics, buying intent) to run for outbound for a product or service offering, SaaS or not: the user says "find sales signals", "outbound signals for <product>", "what TheirStack signals should <product> use", "which signals can this offering use", or pastes a product or service URL for signal discovery. Not for researching the job-description phrasings of a pain on their own (use job-description-keyword-research), finding companies that look like won customers (use find-lookalike-companies), or only filling the brand book (use research-company-brand-book).
 user-invocable: true
 argument-hint: <product-url> [extra URLs or free-text context]
 ---

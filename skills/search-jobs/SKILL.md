@@ -1,7 +1,7 @@
 ---
 name: search-jobs
 description: >-
-  Find job postings on TheirStack that match what the user wants (job titles, words in the description, technologies, countries or cities, seniority, remote or hybrid, salary, posting dates, the companies hiring or the kind of company), read a sample to check they are the right ones, and return them with their links. Sizes the search with a count before pulling jobs, resolves technologies, locations and industries to real filter values, leaves out recruiting agencies when the user wants direct employers, and reports the credits spent. Use when the user says "find jobs", "search job postings", "show me <role> jobs in <place>", "jobs mentioning <technology>", "remote <role> roles posted this week", "get the open jobs at <company>", "what is <company> hiring for", or wants a job list to export or monitor. For a list of companies ranked by how much they hire, use search-companies-by-hiring-activity instead.
+  Use when the user wants job postings from TheirStack, filtered by job title, words in the description, technologies, country or city, seniority, remote or hybrid, salary, posting date, the companies hiring or the kind of company, or wants a job list to export or monitor. Typical phrases: "find jobs", "search job postings", "show me <role> jobs in <place>", "jobs mentioning <technology>", "remote <role> roles posted this week", "get the open jobs at <company>", "what is <company> hiring for". Not for a list of companies ranked by how much they hire: use search-companies-by-hiring-activity instead.
 user-invocable: true
 argument-hint: <the jobs you want, e.g. "senior data engineers in Germany posted in the last 14 days">
 ---

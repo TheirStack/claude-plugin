@@ -1,7 +1,7 @@
 {
   "name": "theirstack",
   "displayName": "TheirStack",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Search job postings, company tech stacks and hiring signals from TheirStack.",
   "icon": ".claude-plugin/icon.png",
   "author": {

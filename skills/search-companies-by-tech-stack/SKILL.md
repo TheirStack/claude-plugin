@@ -1,7 +1,7 @@
 ---
 name: search-companies-by-tech-stack
 description: >-
-  Find companies on TheirStack that use one or more technologies (technographic prospecting), narrowed by country, industry, size, revenue or funding, and return them with how sure the detection is, when each technology was first and last seen, and the job posts behind it. Resolves every technology to its catalogue slug before searching, handles "any of", "all of" and "uses X but not Y", keeps current users apart from historical ones, counts before paying, and reports the credits spent. Use when the user says "companies using <technology>", "who uses <tool> in <country>", "find <competitor> customers", "companies with <tech A> and <tech B>", "users of <tool> that don't use <tool>", "recent adopters of <technology>", "technographic list", or "build a TAM by tech stack". For one company's full stack use company-tech-stack-lookup; for companies hiring for a technology right now use search-companies-by-hiring-activity.
+  Use when the user wants a list of companies that use one or more technologies (technographic prospecting), optionally narrowed by country, industry, size, revenue or funding, or says "companies using <technology>", "who uses <tool> in <country>", "find <competitor> customers", "companies with <tech A> and <tech B>", "users of <tool> that don't use <tool>", "recent adopters of <technology>", "technographic list", or "build a TAM by tech stack". Not for one company's full stack (use company-tech-stack-lookup) or companies hiring for a technology right now (use search-companies-by-hiring-activity).
 user-invocable: true
 argument-hint: <technologies and the companies you want, e.g. "Snowflake users in Germany with 200 to 2,000 employees">
 ---

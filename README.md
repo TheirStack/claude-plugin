@@ -1,6 +1,6 @@
 # TheirStack for Claude
 
-TheirStack tracks job postings from company career sites and job boards in 195 countries, and reads them to work out which technologies each company uses. This plugin connects Claude to your TheirStack account. You ask about hiring and tech stacks in plain language, and Claude answers from our data.
+TheirStack provides real-time job data and the signals it reveals: the technologies a company uses, the markets it enters, the teams it grows and the problems it's hiring to solve. We have collected 273M job posts from 373k sources and found 461M signals in them. Use the data to find buyers, enrich company records and build products, through APIs, AI agents, webhooks, datasets and a web app. Sales teams and agencies, intelligence platforms, job boards and investors use it for outbound, enrichment, market research and job board backfilling. This plugin connects Claude to your TheirStack account. Ask about hiring and tech stacks in plain language.
 
 ## What you can ask
 

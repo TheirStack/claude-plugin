@@ -1,6 +1,7 @@
 ---
 name: job-description-keyword-research
-description: Do keyword research for job-description search on TheirStack. Works for any product or service offering, not just SaaS. Reads the offering's OWN website to understand what it sells and the problems it solves, derives the pains a buyer would describe in a job posting, expands each pain into a wide set of synonyms and real-world phrasings, then iterates against real job postings via the TheirStack MCP — reading actual descriptions to learn how companies phrase each problem, mining new phrasings, and refining the list round after round. Returns keyword groups, each explained and tied to a feature or service, with a live job count and a ready-made, pre-filtered TheirStack job-search URL. Use when the user says "keyword research for job postings", "what keywords should I search in job descriptions for <product>", "find the pain keywords for <product>", "build job-description search terms", or pastes a product or service URL for keyword research.
+description: >-
+  Use when someone wants the words to search inside job descriptions to find companies that have the problem a product or service solves (any offering, not just SaaS): the user says "keyword research for job postings", "what keywords should I search in job descriptions for <product>", "find the pain keywords for <product>", "build job-description search terms", or pastes a product or service URL for keyword research. Not for choosing which outbound signals an offering should run (use find-theirstack-sales-signals instead) or for pulling a list of matching job postings (use search-jobs instead).
 user-invocable: true
 argument-hint: <product-url> [extra URLs or free-text context]
 ---

@@ -1,7 +1,7 @@
 ---
 name: find-lookalike-companies
 description: >-
-  Find look-alike companies on TheirStack from won customers. Profiles the signals customers showed before buying, extracts their shared customer fingerprint, and turns it into prioritized searches with live counts and ready-made links. Uses purchase dates and context when available so multi-product offerings match on relevant signals. Use when someone asks for look-alikes or companies similar to their customers, or provides a product URL and customer names.
+  Use when someone asks for look-alikes, companies similar to their customers or "more companies like our best customers", or provides a product URL together with the names or domains of won customers (optionally with purchase dates and what each one bought). Not for finding signals from the product website alone, without customer examples: use find-theirstack-sales-signals instead. Not for a plain list of companies that use a given technology: use search-companies-by-tech-stack instead.
 user-invocable: true
 argument-hint: <product-url> <won-customer companies> [purchase dates] [purchase context]
 ---

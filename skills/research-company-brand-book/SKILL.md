@@ -1,6 +1,7 @@
 ---
 name: research-company-brand-book
-description: Research a company from its own website and fill its TheirStack brand book — what it sells, the problems it solves and who owns them, its ideal customer profiles, its customers and its competitors — then save it and reply with its link. The research step behind `find-theirstack-sales-signals` and `find-lookalike-companies`. Use when the user says "fill my brand book", "research my company", "build the brand book for <url>", "update the brand book", or pastes their own company URL to profile it.
+description: >-
+  Use when the user says "fill my brand book", "research my company", "build the brand book for <url>" or "update the brand book", pastes their own company URL to profile it, or when find-theirstack-sales-signals or find-lookalike-companies needs the company researched before it runs (the brand book is their research step). Also when the brand book is empty or describes a different website. Not for finding the sales signals an offering should use (use find-theirstack-sales-signals) or companies similar to existing customers (use find-lookalike-companies).
 user-invocable: true
 argument-hint: <company-url> [extra URLs or free-text context]
 ---

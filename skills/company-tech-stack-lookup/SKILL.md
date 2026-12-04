@@ -1,7 +1,7 @@
 ---
 name: company-tech-stack-lookup
 description: >-
-  Look up the technologies one company uses on TheirStack, from its name, domain or LinkedIn URL, and optionally the buying intent topics in its job posts. Returns each technology grouped by category with how sure the detection is, how many of its job posts mention it, when it was first and last seen, and links to the job posts that prove the ones that matter. Identifies the company by domain before paying, pulls the whole stack in one lookup, tells current use from history and a mention from real use, and never reports a technology as absent just because it was not detected. Use when the user says "what tech does <company> use", "<company> tech stack", "does <company> use <tool>", "which CRM does <company> use", "technographics for <domain>", "what is <company> working on", or is researching an account before outreach. For lists of companies that use a technology use search-companies-by-tech-stack.
+  Use when the user wants the technologies one company uses, given its name, domain or LinkedIn URL, optionally with what it is working on or hiring around (buying intents): "what tech does <company> use", "<company> tech stack", "does <company> use <tool>", "which CRM does <company> use", "technographics for <domain>", "what is <company> working on", or when researching an account before outreach. Not for lists of companies that use a technology; use search-companies-by-tech-stack instead. Not for finding job postings themselves; use search-jobs instead.
 user-invocable: true
 argument-hint: <company domain, name or LinkedIn URL> [technologies or categories you care about]
 ---
